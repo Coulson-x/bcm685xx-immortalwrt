@@ -301,6 +301,36 @@ jobs:
         make download -j8
         find dl -maxdepth 1 -type f -size -1024c -printf '%s\t%p\n' -exec rm -f {} + || true
 
+    - name: 诊断 musl-fts 依赖来源
+      run: |
+        cd openwrt
+        echo "=== 哪些包的 Makefile 依赖/select 了 musl-fts ==="
+        grep -rlE "musl-fts|\bfts\b" feeds/ package/ --include=Makefile 2>/dev/null \
+          | xargs grep -lE "DEPENDS.*fts|select.*FTS|select.*musl-fts|\+musl-fts" 2>/dev/null \
+          | head -40 > /tmp/fts-deenders.txt || true
+        echo "--- 依赖 musl-fts 的包 Makefile ---"
+        cat /tmp/fts-deenders.txt 2>/dev/null
+        echo ""
+        echo "=== 本次 .config 启用的包中，谁可能拉 musl-fts ==="
+        # 提取本次启用（=y）的包名
+        grep -oE "^CONFIG_PACKAGE_[a-z0-9+-]+=y" .config | sed 's/CONFIG_PACKAGE_//; s/=y//' | sort -u > /tmp/enabled-pkgs.txt
+        echo "本次启用包数: $(wc -l < /tmp/enabled-pkgs.txt)"
+        # 对每个依赖 musl-fts 的 Makefile，看它产出的包名是否在启用列表里
+        while IFS= read -r mk; do
+          [ -z "$mk" ] && continue
+          dirname=$(dirname "$mk")
+          # 从 Makefile 提取 PKG_NAME 或 define Package/<name>
+          pkgs=$(grep -oE "PKG_NAME:=[a-z0-9+-]+|define Package/[a-z0-9+-]+" "$mk" 2>/dev/null | sed 's/PKG_NAME:=//; s|define Package/||' | sort -u)
+          for p in $pkgs; do
+            if grep -qx "$p" /tmp/enabled-pkgs.txt; then
+              echo "  ⚠ 启用包 [$p] (来自 $mk) 依赖 musl-fts"
+            fi
+          done
+        done < /tmp/fts-deenders.txt
+        echo ""
+        echo "=== util-linux / libcgroup / libcap 是否启用 ==="
+        grep -E "util-linux|libcgroup|libcap|libselinux|selinux" /tmp/enabled-pkgs.txt || echo "  (无)"
+
     - name: Compile the firmware
       id: compile
       run: |
