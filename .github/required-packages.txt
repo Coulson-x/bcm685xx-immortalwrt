@@ -61,7 +61,6 @@ ca-bundle
 # 常用 LuCI / 网络增强
 luci-app-upnp
 luci-app-autoreboot
-openvpn-openssl
 wireguard-tools
 luci-proto-wireguard
 kmod-nft-tproxy
