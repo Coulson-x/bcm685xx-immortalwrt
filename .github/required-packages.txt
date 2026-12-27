@@ -33,6 +33,16 @@ kmod-tcp-bbr
 kmod-bcm6856-rnr-offload
 bcm6856-rnr-offload
 luci-app-bcm6856-rnr
+kmod-bcm6856-sys
+bcm6856-pon
+luci-app-bcm6856-pon
+luci-app-bcm6856-fxs
+bcm6856-fxs-sip
+bcm6856-fxs-h248
+luci-app-bcm685xx-qos
+luci-app-bcm685xx-pon-bridge
+luci-app-bcm685xx-client-stats
+luci-app-bcm685xx-status-temp
 
 # 工具 / 诊断
 ethtool
@@ -47,3 +57,19 @@ kmod-gpio-button-hotplug
 kmod-leds-gpio
 kmod-i2c-core
 ca-bundle
+
+# 常用 LuCI / 网络增强
+luci-app-upnp
+luci-app-autoreboot
+openvpn-openssl
+wireguard-tools
+luci-proto-wireguard
+kmod-nft-tproxy
+kmod-nft-socket
+kmod-nft-queue
+kmod-inet-diag
+
+# eBPF / dae 内核 BTF
+libstdcpp
+kmod-veth
+kmod-sched-bpf
